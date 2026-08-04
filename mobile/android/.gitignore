@@ -1,0 +1,23 @@
+gradle-wrapper.jar
+/.gradle
+/captures/
+/gradlew
+/gradlew.bat
+/local.properties
+GeneratedPluginRegistrant.java
+.cxx/
+
+# Remember to never publicly share your keystore.
+# See https://flutter.dev/to/reference-keystore
+key.properties
+**/*.keystore
+**/*.jks
+
+# Google Sign-In configuration
+# Keep google-services.json out of version control on shared repos
+# Use CI/CD secrets to inject during builds
+# google-services.json
+
+# Build artifacts
+build/
+.gradle/

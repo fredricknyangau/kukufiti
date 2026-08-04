@@ -1,0 +1,71 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# Android Studio / Android related
+android/.gradle/
+android/captures/
+android/gradleApp.setting
+android/local.properties
+android/build/
+android/app/build/
+android/.project
+android/.classpath
+android/.settings/
+
+# Visual Studio Code related
+.vscode/
+
+# Flutter / Dart related
+**/doc/api/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+
+# Symbol files
+*.pdb
+
+# Coverage
+coverage/
+
+# iOS related
+ios/Pods/
+ios/Podfile.lock
+ios/Runner.xcworkspace/
+ios/.symlinks/
+ios/Flutter/App.framework
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Flutter/Generated.xcconfig
+ios/Flutter/app.ptl
+ios/*.mode1v3
+ios/*.mode2v3
+ios/*.moved-aside
+ios/*.pbxuser
+ios/*.perspectivev3
+*.impeller*
+
+# Environment & Secrets
+.env
+.env.*
+key.properties
+*.jks
+*.keystore

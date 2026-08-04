@@ -1,0 +1,36 @@
+# =============================================================================
+# KukuFiti Backend — docker-compose.override.yml  (DEVELOPMENT ONLY)
+#
+# Docker Compose automatically merges this file with docker-compose.yml when
+# you run `docker compose up` locally — no extra flags needed.
+#
+# For CI or production, this file must be explicitly excluded:
+#   docker compose -f docker-compose.yml up -d
+#
+# What this file does:
+#   - Mounts source code into the api container for hot-reload
+#   - Enables DEBUG mode
+#   - Enables uvicorn --reload via the RELOAD env var (read by start.sh)
+#
+# What this file does NOT do:
+#   - Modify infrastructure services (postgres, redis) — they are prod-parity
+#   - Override security settings
+#   - Add dev packages to the image — those stay out of the image entirely
+# =============================================================================
+
+services:
+
+  api:
+    # Bind-mount the full project root so code changes are reflected instantly
+    # without rebuilding the image.  Uvicorn --reload watches for file changes.
+    #
+    # This intentionally overrides the immutable image state — dev only.
+    volumes:
+      - .:/app
+    environment:
+      DEBUG:  "True"
+      RELOAD: "true"    # start.sh should check: if [ "$RELOAD" = "true" ]; then --reload; fi
+
+  # Celery services do NOT get a hot-reload bind mount — restarting a worker
+  # is cheap (`docker compose restart celery_worker`) and avoids confusing
+  # half-reloaded task states during development.

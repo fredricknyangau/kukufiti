@@ -1,0 +1,144 @@
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 150 40% 98%; /* FBFDFA - Light Mint Tint */
+    --foreground: 60 18% 10%; /* 1B1C17 - Deep Charcoal */
+
+    --card: 0 0% 100%;
+    --card-foreground: 60 18% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 60 18% 10%;
+
+    --primary: 142 71% 45%; /* 22C55E - Vibrant Green */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 150 70% 95%; /* ECFDF5 - soft mint */
+    --secondary-foreground: 162 84% 20%; /* 065F46 - emerald forest */
+
+    --muted: 150 20% 94%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 150 30% 92%;
+    --accent-foreground: 142 71% 45%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 32% 91%; /* Slate 200 */
+    --input: 214 32% 91%;
+    --ring: 142 71% 45%;
+
+    --radius: 1rem; /* Slightly more rounded for premium feel */
+
+    --font-sans: "Outfit", system-ui, sans-serif;
+    --font-display: "Outfit", system-ui, sans-serif;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 215 25% 27%;
+    --sidebar-primary: 142 71% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 150 70% 95%;
+    --sidebar-accent-foreground: 162 84% 20%;
+    --sidebar-border: 214 32% 91%;
+    --sidebar-ring: 142 71% 45%;
+  }
+
+  .dark {
+    --background: 222 47% 11%; /* 0F172A - Slate 900 */
+    --foreground: 210 40% 98%; /* Slate 50 */
+
+    --card: 215 25% 17%; /* 1E293B - Slate 800 */
+    --card-foreground: 210 40% 98%;
+
+    --popover: 215 25% 17%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 142 71% 45%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 215 25% 27%; /* Slate 700 */
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 215 25% 27%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 215 25% 27%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 215 25% 27%;
+    --input: 215 25% 27%;
+    --ring: 142 71% 45%;
+
+    --sidebar-background: 222 47% 11%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 142 71% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 215 25% 27%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 215 25% 27%;
+    --sidebar-ring: 142 71% 45%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary;
+  }
+}
+
+@layer utilities {
+  .glass-panel {
+    @apply bg-card/60 backdrop-blur-xl border border-white/10 shadow-sm supports-[backdrop-filter]:bg-background/60;
+  }
+
+  .card-premium {
+    @apply bg-card border border-border/50 shadow-xl shadow-primary/5 hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1 transition-all duration-300;
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-br from-foreground to-muted-foreground bg-clip-text text-transparent;
+  }
+
+  .text-gradient-primary {
+    @apply bg-gradient-to-br from-primary to-emerald-600 bg-clip-text text-transparent;
+  }
+
+  .animate-fade-in-up {
+    animation: fadeInUp 0.5s ease-out forwards;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

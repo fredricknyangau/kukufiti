@@ -1,0 +1,99 @@
+# =============================================================================
+# KukuFiti Backend — .dockerignore
+#
+# Files and directories listed here are excluded from the Docker build context.
+# A tight .dockerignore:
+#   - Reduces the context sent to the Docker daemon (faster builds)
+#   - Prevents secrets (.env) from being baked into the image
+#   - Stops cache-busting caused by editor/OS artefacts
+#   - Keeps layer diffs small and auditable
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Version control
+# -----------------------------------------------------------------------------
+.git
+.gitignore
+.gitattributes
+
+# -----------------------------------------------------------------------------
+# Environment files — NEVER bake secrets into an image
+# -----------------------------------------------------------------------------
+.env
+.env.*
+!.env.example        # the example template is safe to include
+
+# -----------------------------------------------------------------------------
+# Python artefacts
+# -----------------------------------------------------------------------------
+__pycache__
+*.py[cod]            # .pyc, .pyo, .pyd
+*.pyx.md5
+*.egg-info
+.eggs
+dist
+build
+*.egg
+
+# -----------------------------------------------------------------------------
+# Virtual environments
+# -----------------------------------------------------------------------------
+.venv
+venv
+env
+ENV
+
+# -----------------------------------------------------------------------------
+# Test artefacts
+# Tests are not needed inside the production image.
+# -----------------------------------------------------------------------------
+tests
+.pytest_cache
+.coverage
+coverage.xml
+htmlcov
+.tox
+.nox
+
+# -----------------------------------------------------------------------------
+# Type checking and linting
+# -----------------------------------------------------------------------------
+.mypy_cache
+.ruff_cache
+
+# -----------------------------------------------------------------------------
+# Docker files themselves
+# Avoids a redundant copy of these files into the image context.
+# -----------------------------------------------------------------------------
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# -----------------------------------------------------------------------------
+# Editor and OS artefacts
+# -----------------------------------------------------------------------------
+.vscode
+.idea
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# -----------------------------------------------------------------------------
+# Documentation
+# -----------------------------------------------------------------------------
+docs
+*.md
+!README.md           # keep README if your app serves it or references it at runtime
+
+# -----------------------------------------------------------------------------
+# CI / CD
+# -----------------------------------------------------------------------------
+.github
+.gitlab-ci.yml
+.circleci
+
+# -----------------------------------------------------------------------------
+# Alembic — migration scripts are needed at runtime for `alembic upgrade head`
+# Do NOT exclude the alembic/ directory or alembic.ini
+# -----------------------------------------------------------------------------

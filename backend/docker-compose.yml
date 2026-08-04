@@ -1,0 +1,242 @@
+# =============================================================================
+# KukuFiti Backend — docker-compose.yml  (PRODUCTION)
+#
+# Key architectural decisions:
+#   1. Single image (kukufiti-api) built once, reused by all backend services.
+#      docker build runs exactly once regardless of how many services start.
+#   2. No bind mounts.  The container state is fully determined by the image.
+#      Hot-reload and source mounts live in docker-compose.override.yml only.
+#   3. Celery services use psycopg2 (sync driver).
+#      FastAPI/api uses asyncpg (async driver).
+#      Mixing these is a runtime crash — see comments on each service.
+#   4. Every service has restart: unless-stopped so crashes auto-recover
+#      without manual SSH intervention.
+#   5. All depends_on use condition: service_healthy — never bare depends_on.
+#
+# Usage:
+#   cp .env.example .env
+#   docker compose -p kukufiti up --build -d
+#   docker compose -p kukufiti logs -f api
+# =============================================================================
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL 16.2
+  # Version is pinned (16.2, not 16-alpine) for deterministic builds.
+  # The alpine variant is used for the smaller footprint.
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:16.2-alpine
+    container_name: kukufiti_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER:     ${POSTGRES_USER:-kukufiti_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kukufiti_pass}
+      POSTGRES_DB:       ${POSTGRES_DB:-kukufiti_db}
+    ports:
+      - "5434:5432"     # offset from 5432 to avoid conflicts with local Postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kukufiti_user} -d ${POSTGRES_DB:-kukufiti_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - kukufiti_network
+
+  # ---------------------------------------------------------------------------
+  # Redis 7
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: kukufiti_redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"     # offset from 6379 to avoid conflicts with local Redis
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - kukufiti_network
+
+  # ---------------------------------------------------------------------------
+  # FastAPI application
+  #
+  # `build` + `image` together: Docker builds the image and tags it as
+  # kukufiti-api.  Every other service references that tag via `image:` alone,
+  # so docker build runs exactly once.
+  #
+  # Driver: asyncpg — correct for async SQLAlchemy + FastAPI.
+  # ---------------------------------------------------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: kukufiti-api        # ← tag the built image so other services reuse it
+    container_name: kukufiti_api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      # asyncpg is the correct async driver for FastAPI + SQLAlchemy (async mode)
+      DATABASE_URL: "postgresql+asyncpg://${POSTGRES_USER:-kukufiti_user}:${POSTGRES_PASSWORD:-kukufiti_pass}@postgres:5432/${POSTGRES_DB:-kukufiti_db}"
+      REDIS_URL:    "redis://redis:6379/0"
+      SECRET_KEY:   ${SECRET_KEY}
+      DEBUG:        "False"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - kukufiti_network
+
+  # ---------------------------------------------------------------------------
+  # Celery worker
+  #
+  # Reuses kukufiti-api — no separate build.
+  # `command:` overrides the Dockerfile CMD (./start.sh) for this container only.
+  #
+  # Driver: psycopg2 (sync) — Celery is synchronous and has no asyncio event
+  # loop.  asyncpg will raise an error at connection time inside a worker.
+  # ---------------------------------------------------------------------------
+  celery_worker:
+    image: kukufiti-api        # ← reuse, do not rebuild
+    container_name: kukufiti_celery_worker
+    restart: unless-stopped
+    command: celery -A app.workers.celery_app worker --loglevel=info --concurrency=4
+    env_file:
+      - .env
+    environment:
+      # psycopg2 — synchronous driver, required for Celery workers
+      DATABASE_URL: "postgresql+psycopg2://${POSTGRES_USER:-kukufiti_user}:${POSTGRES_PASSWORD:-kukufiti_pass}@postgres:5432/${POSTGRES_DB:-kukufiti_db}"
+      REDIS_URL:    "redis://redis:6379/0"
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d celery@$$HOSTNAME || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - kukufiti_network
+
+  # ---------------------------------------------------------------------------
+  # Celery beat (periodic task scheduler)
+  #
+  # Reuses kukufiti-api — no separate build.
+  # Run exactly ONE instance — multiple beat processes produce duplicate tasks.
+  #
+  # Driver: psycopg2 (sync) — same reasoning as celery_worker above.
+  #
+  # --schedule /var/celerybeat/celerybeat-schedule
+  #   Writes the persistent schedule database to a named volume, not to /app.
+  #   Without this, beat crashes with [Errno 13] Permission denied because
+  #   appuser cannot write to /app (owned by root in the immutable image).
+  #   The named volume (celerybeat_data) persists across restarts so beat does
+  #   not re-fire already-executed tasks after a container restart.
+  # ---------------------------------------------------------------------------
+  celery_beat:
+    image: kukufiti-api        # ← reuse, do not rebuild
+    container_name: kukufiti_celery_beat
+    restart: unless-stopped
+    command: celery -A app.workers.celery_app beat --loglevel=info --schedule /var/celerybeat/celerybeat-schedule
+    env_file:
+      - .env
+    environment:
+      # psycopg2 — synchronous driver, required for Celery beat
+      DATABASE_URL: "postgresql+psycopg2://${POSTGRES_USER:-kukufiti_user}:${POSTGRES_PASSWORD:-kukufiti_pass}@postgres:5432/${POSTGRES_DB:-kukufiti_db}"
+      REDIS_URL:    "redis://redis:6379/0"
+    volumes:
+      - celerybeat_data:/var/celerybeat   # persists schedule across restarts
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - kukufiti_network
+
+  # ---------------------------------------------------------------------------
+  # Flower — Celery monitoring dashboard
+  #
+  # Reuses kukufiti-api — no separate build.
+  # Waits for the worker to pass its healthcheck before starting (not just
+  # "container started") — prevents Flower connecting to an uninitialised worker.
+  # ---------------------------------------------------------------------------
+  flower:
+    image: kukufiti-api        # ← reuse, do not rebuild
+    container_name: kukufiti_flower
+    restart: unless-stopped
+    command: celery -A app.workers.celery_app flower --port=5555
+    ports:
+      - "5555:5555"
+    env_file:
+      - .env                   # flower needs app secrets too (e.g. broker config)
+    environment:
+      REDIS_URL: "redis://redis:6379/0"
+    depends_on:
+      redis:
+        condition: service_healthy
+      celery_worker:
+        condition: service_healthy
+    networks:
+      - kukufiti_network
+
+  # ---------------------------------------------------------------------------
+  # pgAdmin 4 — PostgreSQL web GUI
+  #
+  # Development / staging aid only.
+  # Remove this service entirely for a hardened production deployment,
+  # or gate it behind a VPN / Nginx basic-auth proxy.
+  # ---------------------------------------------------------------------------
+  pgadmin:
+    image: dpage/pgadmin4:8.5
+    container_name: kukufiti_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL:                   ${PGADMIN_DEFAULT_EMAIL:-admin@kukufiti.app}
+      PGADMIN_DEFAULT_PASSWORD:                ${PGADMIN_DEFAULT_PASSWORD:-admin123}
+      PGADMIN_CONFIG_SERVER_MODE:              "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - kukufiti_network
+
+# =============================================================================
+# Named volumes
+# Data persists across container restarts, recreations, and image rebuilds.
+# =============================================================================
+volumes:
+  postgres_data:
+  redis_data:
+  pgadmin_data:
+  celerybeat_data:    # persists celery beat schedule database across restarts
+
+# =============================================================================
+# Networks
+# All services share one bridge network — they resolve each other by service name.
+# =============================================================================
+networks:
+  kukufiti_network:
+    driver: bridge
