@@ -182,7 +182,7 @@ export default function MarketPrices() {
                   </TableCell>
                   <TableCell className="text-right">
                     <span className="text-sm font-mono font-bold text-muted-foreground/60 tracking-tight">
-                      {price.price_per_bird ? `${parseFloat(price.price_per_bird).toLocaleString()}` : '—'}
+                      {price.price_per_bird ? `${parseFloat(price.price_per_bird).toLocaleString()}` : '-'}
                     </span>
                   </TableCell>
                   <TableCell>

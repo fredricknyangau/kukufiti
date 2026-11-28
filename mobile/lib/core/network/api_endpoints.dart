@@ -1,10 +1,11 @@
 class ApiEndpoints {
   // Auth
   static const String login = 'auth/login';
-  static const String register = 'auth/register';   // backend: POST /auth/register
+  static const String register =
+      'auth/register'; // backend: POST /auth/register
   static const String sendOtp = 'auth/send-otp';
   static const String verifyOtp = 'auth/verify-otp';
-  static const String profile = 'auth/me';           // backend: GET /auth/me
+  static const String profile = 'auth/me'; // backend: GET /auth/me
 
   // Batches (backend uses /flocks/)
   static const String batches = 'flocks/';
@@ -16,7 +17,7 @@ class ApiEndpoints {
   static const String vaccination = 'events/vaccination';
   static const String weight = 'events/weight';
 
-  // Financials — NOTE: backend prefixes these under /finance/
+  // Financials - NOTE: backend prefixes these under /finance/
   static const String expenditures = 'finance/expenditures';
   static const String sales = 'finance/sales';
   static const String inventory = 'inventory';
@@ -71,7 +72,7 @@ class ApiEndpoints {
   static const String aiChat = 'ai/chat';
   static const String aiVoiceRecord = 'ai/voice-record';
   static const String aiHarvestOptimization = 'ai/harvest-optimization';
-  
+
   static const String dailyChecks = 'daily-checks';
 
   // Community
@@ -79,7 +80,6 @@ class ApiEndpoints {
   static const String communityFeed = 'community/feed';
   static String communityPostDetails(String id) => 'community/posts/$id';
   static String communityPostLike(String id) => 'community/posts/$id/like';
-  static String communityPostComments(String id) => 'community/posts/$id/comments';
+  static String communityPostComments(String id) =>
+      'community/posts/$id/comments';
 }
-
-

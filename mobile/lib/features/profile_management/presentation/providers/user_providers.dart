@@ -1,4 +1,4 @@
-// user_providers.dart — Riverpod providers for user profile and farm membership
+// user_providers.dart - Riverpod providers for user profile and farm membership
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/core/network/api_endpoints.dart';

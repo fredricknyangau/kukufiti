@@ -20,6 +20,7 @@ import 'package:mobile/shared/widgets/custom_card.dart';
 import 'package:mobile/shared/widgets/custom_divider.dart';
 import 'package:mobile/shared/widgets/update_dialog.dart';
 import 'package:mobile/shared/widgets/premium_upgrade_dialog.dart';
+
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
@@ -96,16 +97,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             .fadeIn(delay: 100.ms)
                             .slideY(begin: 0.1, end: 0),
                         const SizedBox(height: 20),
-                        _buildFarmsSummary(context, theme)
-                            .animate()
-                            .fadeIn(delay: 200.ms),
-                        _buildTasksOverview(context, theme)
-                            .animate()
-                            .fadeIn(delay: 300.ms),
+                        _buildFarmsSummary(
+                          context,
+                          theme,
+                        ).animate().fadeIn(delay: 200.ms),
+                        _buildTasksOverview(
+                          context,
+                          theme,
+                        ).animate().fadeIn(delay: 300.ms),
                         const SizedBox(height: 24),
-                        _buildSectionTitle(theme, 'Quick Overview')
-                            .animate()
-                            .fadeIn(delay: 400.ms),
+                        _buildSectionTitle(
+                          theme,
+                          'Quick Overview',
+                        ).animate().fadeIn(delay: 400.ms),
                         const SizedBox(height: 12),
                         _buildStatsGrid(context, metrics),
                         const SizedBox(height: 24),
@@ -189,7 +193,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8),
@@ -259,7 +266,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   ) {
     final planDetails = ref.watch(planDetailsProvider).value;
     final profile = ref.watch(profileProvider).value;
-    final isPremium = profile?.isAdmin == true || List<String>.from(planDetails?['features'] ?? []).contains('financials');
+    final isPremium =
+        profile?.isAdmin == true ||
+        List<String>.from(
+          planDetails?['features'] ?? [],
+        ).contains('financials');
 
     final totalRev = (metrics['total_revenue'] as num?)?.toDouble() ?? 0.0;
     final totalExp = (metrics['total_expenses'] as num?)?.toDouble() ?? 0.0;
@@ -361,7 +372,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
                       final sortedData = List<dynamic>.from(chartData)
                         ..sort(
-                          (a, b) => (a['date'] ?? '').compareTo(b['date'] ?? ''),
+                          (a, b) =>
+                              (a['date'] ?? '').compareTo(b['date'] ?? ''),
                         );
 
                       for (int i = 0; i < sortedData.length; i++) {
@@ -489,20 +501,39 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: theme.colorScheme.primary.withValues(alpha: 0.9),
+                                color: theme.colorScheme.primary.withValues(
+                                  alpha: 0.9,
+                                ),
                                 shape: BoxShape.circle,
                               ),
-                              child: Icon(LucideIcons.lock, color: theme.colorScheme.onPrimary, size: 24),
+                              child: Icon(
+                                LucideIcons.lock,
+                                color: theme.colorScheme.onPrimary,
+                                size: 24,
+                              ),
                             ),
                             const SizedBox(height: 12),
                             Text(
                               'Premium Feature',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: theme.colorScheme.onPrimary),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                color: theme.colorScheme.onPrimary,
+                              ),
                             ),
                             const SizedBox(height: 4),
                             TextButton(
-                              onPressed: () => showPremiumUpgradeDialog(context, 'Financial Trend Analytics'),
-                              child: Text('Upgrade to View', style: TextStyle(color: theme.colorScheme.onPrimary, decoration: TextDecoration.underline)),
+                              onPressed: () => showPremiumUpgradeDialog(
+                                context,
+                                'Financial Trend Analytics',
+                              ),
+                              child: Text(
+                                'Upgrade to View',
+                                style: TextStyle(
+                                  color: theme.colorScheme.onPrimary,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -560,8 +591,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final customColors = theme.extension<CustomColors>()!;
     final subDetailsAsync = ref.watch(planDetailsProvider);
     final profile = ref.watch(profileProvider).value;
-    final features = List<String>.from(subDetailsAsync.value?['features'] ?? []);
-    final isPremium = profile?.isAdmin == true || features.contains('fcr_analytics');
+    final features = List<String>.from(
+      subDetailsAsync.value?['features'] ?? [],
+    );
+    final isPremium =
+        profile?.isAdmin == true || features.contains('fcr_analytics');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -636,21 +670,36 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Feed Conversion Ratio (FCR)', style: TextStyle(fontWeight: FontWeight.bold)),
+                      const Text(
+                        'Feed Conversion Ratio (FCR)',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       const SizedBox(height: 4),
                       Text(
-                        isPremium 
+                        isPremium
                             ? 'Your aggregate FCR is ${metrics['fcr_rate'] ?? '0.0'}'
                             : 'Unlock advanced metric analytics calculation',
-                        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onSurface.withValues(alpha: 0.6),
+                        ),
                       ),
                     ],
                   ),
                 ),
                 if (!isPremium)
-                  Icon(LucideIcons.lock, size: 16, color: customColors.neutral!) // Safe: defined in CustomColors
+                  Icon(
+                    LucideIcons.lock,
+                    size: 16,
+                    color: customColors.neutral!,
+                  ) // Safe: defined in CustomColors
                 else
-                  Icon(LucideIcons.chevronRight, color: customColors.neutral!), // Safe: defined in CustomColors
+                  Icon(
+                    LucideIcons.chevronRight,
+                    color: customColors.neutral!,
+                  ), // Safe: defined in CustomColors
               ],
             ),
           ),
@@ -664,7 +713,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  Widget _buildClimateCard(BuildContext context, ThemeData theme, Map<String, dynamic> metrics) {
+  Widget _buildClimateCard(
+    BuildContext context,
+    ThemeData theme,
+    Map<String, dynamic> metrics,
+  ) {
     final customColors = theme.extension<CustomColors>()!;
     return CustomCard(
       isPremium: true,
@@ -677,31 +730,80 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Smart Climate (IoT)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                  color: customColors.warning!.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
+                const Text(
+                  'Smart Climate (IoT)',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
-                child: Text('Demo', style: TextStyle(color: customColors.warning!, fontSize: 11, fontWeight: FontWeight.bold)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(child: _buildClimateMetric(theme, icon: LucideIcons.thermometer, label: 'Temp', value: '${metrics['env_temp'] ?? '—'} °C', color: customColors.warning!)),
-              Container(height: 30, width: 1, color: theme.colorScheme.outline.withValues(alpha: 0.3)),
-              Expanded(child: _buildClimateMetric(theme, icon: LucideIcons.droplet, label: 'Humidity', value: '${metrics['env_humidity'] ?? '—'}%', color: customColors.info!)),
-              Container(height: 30, width: 1, color: theme.colorScheme.outline.withValues(alpha: 0.3)),
-              Expanded(child: _buildClimateMetric(theme, icon: LucideIcons.wifi, label: 'Sensor', value: metrics['sensor_status'] ?? 'None', color: customColors.neutral!)),
-            ],
-          ),
-          const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: customColors.warning!.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    'Demo',
+                    style: TextStyle(
+                      color: customColors.warning!,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: _buildClimateMetric(
+                    theme,
+                    icon: LucideIcons.thermometer,
+                    label: 'Temp',
+                    value: '${metrics['env_temp'] ?? '-'} °C',
+                    color: customColors.warning!,
+                  ),
+                ),
+                Container(
+                  height: 30,
+                  width: 1,
+                  color: theme.colorScheme.outline.withValues(alpha: 0.3),
+                ),
+                Expanded(
+                  child: _buildClimateMetric(
+                    theme,
+                    icon: LucideIcons.droplet,
+                    label: 'Humidity',
+                    value: '${metrics['env_humidity'] ?? '-'}%',
+                    color: customColors.info!,
+                  ),
+                ),
+                Container(
+                  height: 30,
+                  width: 1,
+                  color: theme.colorScheme.outline.withValues(alpha: 0.3),
+                ),
+                Expanded(
+                  child: _buildClimateMetric(
+                    theme,
+                    icon: LucideIcons.wifi,
+                    label: 'Sensor',
+                    value: metrics['sensor_status'] ?? 'None',
+                    color: customColors.neutral!,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
             Text(
               '🔌 Connect an IoT sensor to see live climate data.',
-              style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurface.withValues(alpha: 0.5), fontStyle: FontStyle.italic),
+              style: TextStyle(
+                fontSize: 11,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                fontStyle: FontStyle.italic,
+              ),
               textAlign: TextAlign.center,
             ),
           ],
@@ -710,13 +812,28 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  Widget _buildClimateMetric(ThemeData theme, {required IconData icon, required String label, required String value, required Color color}) {
+  Widget _buildClimateMetric(
+    ThemeData theme, {
+    required IconData icon,
+    required String label,
+    required String value,
+    required Color color,
+  }) {
     return Column(
       children: [
         Icon(icon, color: color, size: 20),
         const SizedBox(height: 4),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-        Text(label, style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurface.withValues(alpha: 0.6))),
+        Text(
+          value,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+        ),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+          ),
+        ),
       ],
     );
   }
@@ -725,14 +842,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final customColors = theme.extension<CustomColors>()!;
     return CustomCard(
       isPremium: false,
-      onTap: () => showPremiumUpgradeDialog(context, 'Smart IoT Climate Trackers'),
+      onTap: () =>
+          showPremiumUpgradeDialog(context, 'Smart IoT Climate Trackers'),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: customColors.teal!.withValues(alpha: 0.1), shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: customColors.teal!.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
               child: Icon(LucideIcons.gauge, color: customColors.teal!),
             ),
             const SizedBox(width: 16),
@@ -740,9 +861,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Smart Climate Trackers (IoT)', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const Text(
+                    'Smart Climate Trackers (IoT)',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 4),
-                  Text('Unlock real-time sensor analytics integration', style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurface.withValues(alpha: 0.6))),
+                  Text(
+                    'Unlock real-time sensor analytics integration',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -832,10 +962,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
         ],
       ),
-    ).animate().scale(delay: (200).ms, duration: 400.ms, curve: Curves.easeOutBack);
+    ).animate().scale(
+      delay: (200).ms,
+      duration: 400.ms,
+      curve: Curves.easeOutBack,
+    );
   }
-
-
 
   Widget _buildQuickActions(BuildContext context) {
     final theme = Theme.of(context);
@@ -949,10 +1081,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.1),
+                            color: theme.colorScheme.onSurface.withValues(
+                              alpha: 0.1,
+                            ),
                             blurRadius: 4,
                             offset: const Offset(0, 2),
-                          )
+                          ),
                         ],
                       ),
                       child: Icon(
@@ -969,7 +1103,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               label,
               style: theme.textTheme.bodySmall?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface.withValues(alpha: isLocked ? 0.5 : 1.0),
+                color: theme.colorScheme.onSurface.withValues(
+                  alpha: isLocked ? 0.5 : 1.0,
+                ),
               ),
             ),
           ],
@@ -978,11 +1114,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-
-  Widget _buildCriticalAlertsHeader(BuildContext context, AsyncValue<List<dynamic>> alertsAsync, ThemeData theme) {
+  Widget _buildCriticalAlertsHeader(
+    BuildContext context,
+    AsyncValue<List<dynamic>> alertsAsync,
+    ThemeData theme,
+  ) {
     return alertsAsync.maybeWhen(
       data: (alerts) {
-        final criticals = alerts.where((a) => a['severity'] == 'critical').toList();
+        final criticals = alerts
+            .where((a) => a['severity'] == 'critical')
+            .toList();
         if (criticals.isEmpty) return const SizedBox.shrink();
 
         return Container(
@@ -1003,7 +1144,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 color: theme.colorScheme.error.withValues(alpha: 0.3),
                 blurRadius: 15,
                 offset: const Offset(0, 5),
-              )
+              ),
             ],
           ),
           child: Row(
@@ -1014,7 +1155,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   color: Colors.white.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(LucideIcons.shieldAlert, color: theme.colorScheme.onError, size: 24),
+                child: Icon(
+                  LucideIcons.shieldAlert,
+                  color: theme.colorScheme.onError,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -1042,7 +1187,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   ],
                 ),
               ),
-              Icon(LucideIcons.chevronRight, color: theme.colorScheme.onError.withValues(alpha: 0.7), size: 20),
+              Icon(
+                LucideIcons.chevronRight,
+                color: theme.colorScheme.onError.withValues(alpha: 0.7),
+                size: 20,
+              ),
             ],
           ),
         );
@@ -1051,7 +1200,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  Widget _buildActivitiesTimeline(BuildContext context, ThemeData theme, Map<String, dynamic> metrics) {
+  Widget _buildActivitiesTimeline(
+    BuildContext context,
+    ThemeData theme,
+    Map<String, dynamic> metrics,
+  ) {
     final customColors = theme.extension<CustomColors>()!;
     final List<dynamic> activities = metrics['recent_activities'] ?? [];
 
@@ -1061,7 +1214,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         child: Center(
           child: Text(
             'No recent activities recorded today.',
-            style: TextStyle(color: customColors.neutral!, fontStyle: FontStyle.italic),
+            style: TextStyle(
+              color: customColors.neutral!,
+              fontStyle: FontStyle.italic,
+            ),
           ),
         ),
       );
@@ -1072,25 +1228,25 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         final type = act['type'] ?? 'other';
         IconData icon = LucideIcons.bell;
         Color color = customColors.neutral!;
- 
-         switch (type) {
-           case 'sale':
-             icon = LucideIcons.shoppingBag;
-             color = theme.colorScheme.primary;
-             break;
-           case 'expense':
-             icon = LucideIcons.package;
-             color = customColors.info!;
-             break;
-           case 'mortality':
-             icon = LucideIcons.skull;
-             color = theme.colorScheme.error;
-             break;
-           case 'feed':
-             icon = LucideIcons.wheat;
-             color = customColors.warning!;
-             break;
-         }
+
+        switch (type) {
+          case 'sale':
+            icon = LucideIcons.shoppingBag;
+            color = theme.colorScheme.primary;
+            break;
+          case 'expense':
+            icon = LucideIcons.package;
+            color = customColors.info!;
+            break;
+          case 'mortality':
+            icon = LucideIcons.skull;
+            color = theme.colorScheme.error;
+            break;
+          case 'feed':
+            icon = LucideIcons.wheat;
+            color = customColors.warning!;
+            break;
+        }
 
         final dateStr = act['date'] ?? '';
         String formattedTime = 'Recent';
@@ -1135,13 +1291,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           children: [
                             Text(
                               act['title']?.toString() ?? 'Activity',
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               act['desc']?.toString() ?? '',
                               style: TextStyle(
-                                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                                color: theme.colorScheme.onSurface.withValues(
+                                  alpha: 0.6,
+                                ),
                                 fontSize: 12,
                               ),
                             ),
@@ -1151,7 +1312,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       Text(
                         formattedTime,
                         style: TextStyle(
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.4,
+                          ),
                           fontSize: 11,
                         ),
                       ),
@@ -1172,13 +1335,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final profile = ref.watch(profileProvider).value;
     final plan = subAsync.value?['plan_type'] ?? 'STARTER';
     final isEnterprise = profile?.isAdmin == true || plan == 'ENTERPRISE';
-    
+
     if (!isEnterprise) {
       return Padding(
         padding: const EdgeInsets.only(top: 24),
         child: CustomCard(
           isPremium: false,
-          onTap: () => showPremiumUpgradeDialog(context, 'Multi-Farm Management'),
+          onTap: () =>
+              showPremiumUpgradeDialog(context, 'Multi-Farm Management'),
           padding: const EdgeInsets.all(20),
           child: Row(
             children: [
@@ -1210,7 +1374,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     Text(
                       'Managing multiple farm locations is an Enterprise feature.',
                       style: TextStyle(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.6,
+                        ),
                         fontSize: 13,
                       ),
                     ),
@@ -1224,7 +1390,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       );
     }
 
-    return ref.watch(farmsProvider).when(
+    return ref
+        .watch(farmsProvider)
+        .when(
           loading: () => const SizedBox.shrink(),
           error: (e, _) => const SizedBox.shrink(),
           data: (farms) {
@@ -1265,7 +1433,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             Text(
                               'Create your first farm location to start managing flocks and tracking analytics.',
                               style: TextStyle(
-                                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                                color: theme.colorScheme.onSurface.withValues(
+                                  alpha: 0.6,
+                                ),
                                 fontSize: 13,
                               ),
                             ),
@@ -1274,7 +1444,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       ),
                       Icon(
                         LucideIcons.chevronRight,
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.3),
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.3,
+                        ),
                       ),
                     ],
                   ),
@@ -1316,7 +1488,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           Text(
                             'You are managing ${farms.length} locations.',
                             style: TextStyle(
-                              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                              color: theme.colorScheme.onSurface.withValues(
+                                alpha: 0.6,
+                              ),
                               fontSize: 13,
                             ),
                           ),
@@ -1336,20 +1510,25 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   Widget _buildTasksOverview(BuildContext context, ThemeData theme) {
-    return ref.watch(tasksProvider).when(
+    return ref
+        .watch(tasksProvider)
+        .when(
           loading: () => const SizedBox.shrink(),
           error: (e, _) => const SizedBox.shrink(),
           data: (tasks) {
-            final pendingTasks = tasks.where((t) => t['status'] == 'PENDING').toList();
+            final pendingTasks = tasks
+                .where((t) => t['status'] == 'PENDING')
+                .toList();
             if (pendingTasks.isEmpty) return const SizedBox.shrink();
 
             // Trigger one-time instant ambient notification
             WidgetsBinding.instance.addPostFrameCallback((_) {
-               NotificationService.showNotification(
-                  id: 100,
-                  title: 'Daily Reminders 🐔',
-                  body: 'You have ${pendingTasks.length} pending operations today.',
-               );
+              NotificationService.showNotification(
+                id: 100,
+                title: 'Daily Reminders 🐔',
+                body:
+                    'You have ${pendingTasks.length} pending operations today.',
+              );
             });
 
             return Padding(
@@ -1359,42 +1538,63 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 children: [
                   _buildSectionTitle(theme, 'Pending Tasks'),
                   const SizedBox(height: 12),
-                  ...pendingTasks.take(3).map((task) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: CustomCard(
-                          onTap: () => context.push('/calendar'),
-                          child: ListTile(
-                            dense: true,
-                            leading: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                                shape: BoxShape.circle,
+                  ...pendingTasks
+                      .take(3)
+                      .map(
+                        (task) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: CustomCard(
+                            onTap: () => context.push('/calendar'),
+                            child: ListTile(
+                              dense: true,
+                              leading: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.primary.withValues(
+                                    alpha: 0.1,
+                                  ),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  LucideIcons.calendarCheck2,
+                                  size: 16,
+                                  color: theme.colorScheme.primary,
+                                ),
                               ),
-                              child: Icon(LucideIcons.calendarCheck2, size: 16, color: theme.colorScheme.primary),
-                            ),
-                            title: Text(
-                              task['title']?.toString() ?? 'Task',
-                              style: const TextStyle(fontWeight: FontWeight.bold),
-                            ),
-                            subtitle: Text(task['due_date']?.toString() ?? ''),
-                            trailing: Checkbox(
-                              value: false,
-                              onChanged: (v) async {
-                                if (v == true) {
-                                  final messenger = ScaffoldMessenger.of(context);
-                                  try {
-                                    await ApiClient.instance.put('/tasks/${task['id']}', data: {'status': 'DONE'});
-                                    ref.invalidate(tasksProvider);
-                                  } catch (e) {
-                                    messenger.showSnackBar(SnackBar(content: Text('Error: $e')));
+                              title: Text(
+                                task['title']?.toString() ?? 'Task',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              subtitle: Text(
+                                task['due_date']?.toString() ?? '',
+                              ),
+                              trailing: Checkbox(
+                                value: false,
+                                onChanged: (v) async {
+                                  if (v == true) {
+                                    final messenger = ScaffoldMessenger.of(
+                                      context,
+                                    );
+                                    try {
+                                      await ApiClient.instance.put(
+                                        '/tasks/${task['id']}',
+                                        data: {'status': 'DONE'},
+                                      );
+                                      ref.invalidate(tasksProvider);
+                                    } catch (e) {
+                                      messenger.showSnackBar(
+                                        SnackBar(content: Text('Error: $e')),
+                                      );
+                                    }
                                   }
-                                }
-                              },
+                                },
+                              ),
                             ),
                           ),
                         ),
-                      )),
+                      ),
                 ],
               ),
             );
@@ -1402,9 +1602,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         );
   }
 
-  Future<void> _generateAndSharePdf(BuildContext context, Map<String, dynamic> metrics) async {
+  Future<void> _generateAndSharePdf(
+    BuildContext context,
+    Map<String, dynamic> metrics,
+  ) async {
     final pdf = pw.Document();
-    
+
     final totalRev = (metrics['total_revenue'] as num?)?.toDouble() ?? 0.0;
     final totalExp = (metrics['total_expenses'] as num?)?.toDouble() ?? 0.0;
     final netProfit = (metrics['net_profit'] as num?)?.toDouble() ?? 0.0;
@@ -1415,11 +1618,28 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           return pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              pw.Header(level: 0, child: pw.Text('Kuku Fiti - Financial Report', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 24))),
+              pw.Header(
+                level: 0,
+                child: pw.Text(
+                  'Kuku Fiti - Financial Report',
+                  style: pw.TextStyle(
+                    fontWeight: pw.FontWeight.bold,
+                    fontSize: 24,
+                  ),
+                ),
+              ),
               pw.SizedBox(height: 20),
-              pw.Text('Date: ${DateFormat('yyyy-MM-dd HH:mm').format(DateTime.now())}'),
+              pw.Text(
+                'Date: ${DateFormat('yyyy-MM-dd HH:mm').format(DateTime.now())}',
+              ),
               pw.SizedBox(height: 40),
-              pw.Text('Financial Overview', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 18)),
+              pw.Text(
+                'Financial Overview',
+                style: pw.TextStyle(
+                  fontWeight: pw.FontWeight.bold,
+                  fontSize: 18,
+                ),
+              ),
               pw.Divider(),
               pw.SizedBox(height: 12),
               pw.Row(
@@ -1443,8 +1663,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               pw.Row(
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
-                  pw.Text('Net Earnings:', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-                  pw.Text('KES ${netProfit.toStringAsFixed(2)}', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                  pw.Text(
+                    'Net Earnings:',
+                    style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                  ),
+                  pw.Text(
+                    'KES ${netProfit.toStringAsFixed(2)}',
+                    style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                  ),
                 ],
               ),
             ],
@@ -1453,6 +1679,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       ),
     );
 
-    await Printing.sharePdf(bytes: await pdf.save(), filename: 'financial_report.pdf');
+    await Printing.sharePdf(
+      bytes: await pdf.save(),
+      filename: 'financial_report.pdf',
+    );
   }
 }

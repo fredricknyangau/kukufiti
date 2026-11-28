@@ -69,7 +69,7 @@ Environment variables are passed from GitHub Secrets:
 
 ## Important Notes
 
-- **No `.env` files** — All configuration via `--dart-define` flags or GitHub Actions
+- **No `.env` files** - All configuration via `--dart-define` flags or GitHub Actions
 - **GOOGLE_CLIENT_ID must be passed** at build time or Google Sign-In will fail
 - For Android emulator, use `10.0.2.2` to reference localhost
 - For iOS simulator, use `127.0.0.1` or `localhost`

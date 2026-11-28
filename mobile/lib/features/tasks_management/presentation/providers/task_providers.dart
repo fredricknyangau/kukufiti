@@ -1,4 +1,4 @@
-// task_providers.dart — scheduled tasks with full CRUD notifier
+// task_providers.dart - scheduled tasks with full CRUD notifier
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:async';
 import 'package:mobile/core/network/api_client.dart';
@@ -48,6 +48,7 @@ class TaskNotifier extends AsyncNotifier<List<ScheduledTask>> {
   }
 }
 
-final taskManagementProvider = AsyncNotifierProvider<TaskNotifier, List<ScheduledTask>>(() {
-  return TaskNotifier();
-});
+final taskManagementProvider =
+    AsyncNotifierProvider<TaskNotifier, List<ScheduledTask>>(() {
+      return TaskNotifier();
+    });

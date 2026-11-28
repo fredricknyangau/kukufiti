@@ -71,8 +71,8 @@ flutter run \
 
 ## Files Modified
 
-- ✅ `android/app/google-services.json` — Added Android OAuth client with certificate hash
-- ✅ `ios/Runner/Info.plist` — Added URL schemes for OAuth redirect
+- ✅ `android/app/google-services.json` - Added Android OAuth client with certificate hash
+- ✅ `ios/Runner/Info.plist` - Added URL schemes for OAuth redirect
 - ⏭️ Update your CI/CD to pass `--dart-define=GOOGLE_CLIENT_ID=...` during builds
 
 ## Environment Setup for CI/CD

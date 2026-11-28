@@ -57,7 +57,7 @@ export default function About() {
                     Founded in 2025, KukuFiti was born out of a simple observation: poultry farming is huge business, but small and medium-sized farmers often lack the tools to complete with large integrators.
                     </p>
                     <p className="text-lg text-muted-foreground">
-                    We saw farmers tracking thousands of birds with notebook and pen, often realizing too late that their feed conversion was off or mortality was creeping up. We built KukuFiti to change that—putting the power of data into every farmer's pocket.
+                    We saw farmers tracking thousands of birds with notebook and pen, often realizing too late that their feed conversion was off or mortality was creeping up. We built KukuFiti to change that-putting the power of data into every farmer's pocket.
                     </p>
                 </div>
             </div>

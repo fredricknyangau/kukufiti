@@ -30,9 +30,9 @@ class TimestampMixin:
     def created_at(cls):
         return mapped_column(
             DateTime(timezone=True),
-            server_default=func.now(),  # DB-level default — applies even for raw SQL inserts
+            server_default=func.now(),  # DB-level default - applies even for raw SQL inserts
             nullable=False,
-            index=True,                 # useful for sorting/filtering by creation time
+            index=True,  # useful for sorting/filtering by creation time
         )
 
     @declared_attr
@@ -42,7 +42,7 @@ class TimestampMixin:
             server_default=func.now(),
             onupdate=lambda: datetime.now(timezone.utc),
             nullable=False,
-            # No index — updated_at changes on every write, index would be
+            # No index - updated_at changes on every write, index would be
             # rebuilt constantly with no meaningful query benefit
         )
 
@@ -56,5 +56,5 @@ class UUIDMixin:
             UUID(as_uuid=True),
             primary_key=True,
             server_default=text("gen_random_uuid()"),  # DB-level default
-            default=uuid.uuid4,                        # Python-level for ORM inserts before flush
+            default=uuid.uuid4,  # Python-level for ORM inserts before flush
         )

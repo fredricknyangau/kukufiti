@@ -38,7 +38,7 @@ async def mpesa_callback(request: Request, db: AsyncSession = Depends(get_db)):
         )
 
         if not checkout_request_id:
-            _log.warning("Callback missing CheckoutRequestID — ignored")
+            _log.warning("Callback missing CheckoutRequestID - ignored")
             return {"status": "ignored", "reason": "No CheckoutRequestID"}
 
         verified_code: int | None = None
@@ -108,17 +108,28 @@ async def _handle_callback_entity(
     res_code = verified_code
     if subscription:
         if subscription.status == SubscriptionStatus.ACTIVE:
-            _log.info("Subscription already active", extra={"ref": subscription.mpesa_reference})
+            _log.info(
+                "Subscription already active",
+                extra={"ref": subscription.mpesa_reference},
+            )
             res_code = 0
         else:
             if payment_successful:
-                _log.info("Activating subscription", extra={"ref": subscription.mpesa_reference})
+                _log.info(
+                    "Activating subscription",
+                    extra={"ref": subscription.mpesa_reference},
+                )
                 subscription.status = SubscriptionStatus.ACTIVE
                 subscription.start_date = datetime.now(timezone.utc)
                 days = 365 if subscription.billing_period == "yearly" else 30
-                subscription.end_date = datetime.now(timezone.utc) + timedelta(days=days)
+                subscription.end_date = datetime.now(timezone.utc) + timedelta(
+                    days=days
+                )
             else:
-                _log.info("Payment failed for sub", extra={"ref": subscription.mpesa_reference})
+                _log.info(
+                    "Payment failed for sub",
+                    extra={"ref": subscription.mpesa_reference},
+                )
                 subscription.status = SubscriptionStatus.CANCELLED
             await db.commit()
 
@@ -148,7 +159,9 @@ async def _handle_callback_entity(
                         break
                 if exp.inventory_item_id and exp.quantity:
                     inv_res = await db.execute(
-                        select(InventoryItem).filter(InventoryItem.id == exp.inventory_item_id)
+                        select(InventoryItem).filter(
+                            InventoryItem.id == exp.inventory_item_id
+                        )
                     )
                     inv_item = inv_res.scalars().first()
                     if inv_item:
@@ -156,7 +169,10 @@ async def _handle_callback_entity(
             await db.commit()
 
     else:
-        _log.warning("No entity matched CheckoutRequestID", extra={"checkout_id": checkout_request_id})
+        _log.warning(
+            "No entity matched CheckoutRequestID",
+            extra={"checkout_id": checkout_request_id},
+        )
         return {"status": "ignored", "reason": "No matching entity found"}
 
     return {"status": "processed", "result_code": res_code}

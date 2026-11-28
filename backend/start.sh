@@ -1,9 +1,9 @@
 #!/bin/bash
 # =============================================================================
-# KukuFiti Backend — start.sh
+# KukuFiti Backend - start.sh
 #
 # Environment variables read:
-#   DATABASE_URL   full connection URL — host/port are parsed from this
+#   DATABASE_URL   full connection URL - host/port are parsed from this
 #   PORT           listening port                        (default: 8080)
 #   LOG_LEVEL      uvicorn/gunicorn log level            (default: info)
 #   WORKERS        override computed worker count        (default: auto)
@@ -46,7 +46,7 @@ fi
 # Printed before anything else so the resolved config is always in the logs.
 # -----------------------------------------------------------------------------
 echo "----------------------------------------------------------------------"
-echo "  KukuFiti API — startup"
+echo "  KukuFiti API - startup"
 echo "  Port      : ${PORT}"
 echo "  Workers   : ${WORKERS} (max: ${MAX_WORKERS})"
 echo "  Log level : ${LOG_LEVEL}"
@@ -56,9 +56,9 @@ echo "----------------------------------------------------------------------"
 # -----------------------------------------------------------------------------
 # PostgreSQL readiness check
 #
-# Parses host and port from DATABASE_URL — not hardcoded to "postgres".
+# Parses host and port from DATABASE_URL - not hardcoded to "postgres".
 # This makes the script portable across Docker Compose, Railway, Render,
-# local development, and CI — wherever DATABASE_URL is set correctly.
+# local development, and CI - wherever DATABASE_URL is set correctly.
 #
 # DATABASE_URL format:
 #   postgresql+<driver>://user:pass@host:port/dbname
@@ -67,14 +67,14 @@ echo "----------------------------------------------------------------------"
 # depends_on: service_healthy guarantees Postgres accepts connections before
 # Docker starts this container. Under high host load there is still a small
 # window where the socket is not yet ready when this script runs. This loop
-# closes that gap — cost is zero when Postgres is already up (first call
+# closes that gap - cost is zero when Postgres is already up (first call
 # to pg_isready succeeds immediately).
 # -----------------------------------------------------------------------------
 
-# Extract host — text between @ and the next : or /
+# Extract host - text between @ and the next : or /
 DB_HOST=$(echo "${DATABASE_URL}" | sed -E 's|.*@([^:/]+).*|\1|')
 
-# Extract port — number after the host colon; fall back to 5432 if absent
+# Extract port - number after the host colon; fall back to 5432 if absent
 DB_PORT=$(echo "${DATABASE_URL}" | sed -E 's|.*@[^:]+:([0-9]+)/.*|\1|')
 if ! [[ "$DB_PORT" =~ ^[0-9]+$ ]]; then
     DB_PORT="5432"
@@ -90,7 +90,7 @@ echo "[wait] PostgreSQL is ready."
 # -----------------------------------------------------------------------------
 # Database migrations
 #
-# Alembic is idempotent — already-applied migrations are skipped.
+# Alembic is idempotent - already-applied migrations are skipped.
 # Safe to run on every boot for single-instance deployments.
 #
 # For multi-replica deployments: move this to a one-off pre-deploy command
@@ -106,9 +106,9 @@ echo "[migration] Done."
 #
 # NOTE ON SIGNAL HANDLING:
 # `exec` replaces this bash process with gunicorn or uvicorn directly.
-# Signals (SIGTERM, SIGINT) go straight to the server — bash is gone.
+# Signals (SIGTERM, SIGINT) go straight to the server - bash is gone.
 # Both gunicorn and uvicorn handle SIGTERM graceful shutdown natively.
-# A trap registered on bash here would be dead code — it never executes.
+# A trap registered on bash here would be dead code - it never executes.
 # -----------------------------------------------------------------------------
 if [ "$USE_RELOAD" = "true" ]; then
     echo "[server] Starting in DEVELOPMENT mode (uvicorn --reload)..."

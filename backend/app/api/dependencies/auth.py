@@ -37,7 +37,7 @@ async def get_current_user(
     except JWTError:
         raise credentials_exception
 
-    # Set RLS context using parameterized query — never interpolate user-controlled
+    # Set RLS context using parameterized query - never interpolate user-controlled
     # values directly into SQL strings (SQL injection via SET LOCAL).
     await db.execute(
         text("SELECT set_config('app.current_user_id', :uid, true)"),

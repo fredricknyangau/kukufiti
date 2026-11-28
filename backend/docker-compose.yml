@@ -1,5 +1,5 @@
 # =============================================================================
-# KukuFiti Backend — docker-compose.yml  (PRODUCTION)
+# KukuFiti Backend - docker-compose.yml  (PRODUCTION)
 #
 # Key architectural decisions:
 #   1. Single image (kukufiti-api) built once, reused by all backend services.
@@ -8,10 +8,10 @@
 #      Hot-reload and source mounts live in docker-compose.override.yml only.
 #   3. Celery services use psycopg2 (sync driver).
 #      FastAPI/api uses asyncpg (async driver).
-#      Mixing these is a runtime crash — see comments on each service.
+#      Mixing these is a runtime crash - see comments on each service.
 #   4. Every service has restart: unless-stopped so crashes auto-recover
 #      without manual SSH intervention.
-#   5. All depends_on use condition: service_healthy — never bare depends_on.
+#   5. All depends_on use condition: service_healthy - never bare depends_on.
 #
 # Usage:
 #   cp .env.example .env
@@ -74,7 +74,7 @@ services:
   # kukufiti-api.  Every other service references that tag via `image:` alone,
   # so docker build runs exactly once.
   #
-  # Driver: asyncpg — correct for async SQLAlchemy + FastAPI.
+  # Driver: asyncpg - correct for async SQLAlchemy + FastAPI.
   # ---------------------------------------------------------------------------
   api:
     build:
@@ -104,10 +104,10 @@ services:
   # ---------------------------------------------------------------------------
   # Celery worker
   #
-  # Reuses kukufiti-api — no separate build.
+  # Reuses kukufiti-api - no separate build.
   # `command:` overrides the Dockerfile CMD (./start.sh) for this container only.
   #
-  # Driver: psycopg2 (sync) — Celery is synchronous and has no asyncio event
+  # Driver: psycopg2 (sync) - Celery is synchronous and has no asyncio event
   # loop.  asyncpg will raise an error at connection time inside a worker.
   # ---------------------------------------------------------------------------
   celery_worker:
@@ -118,7 +118,7 @@ services:
     env_file:
       - .env
     environment:
-      # psycopg2 — synchronous driver, required for Celery workers
+      # psycopg2 - synchronous driver, required for Celery workers
       DATABASE_URL: "postgresql+psycopg2://${POSTGRES_USER:-kukufiti_user}:${POSTGRES_PASSWORD:-kukufiti_pass}@postgres:5432/${POSTGRES_DB:-kukufiti_db}"
       REDIS_URL:    "redis://redis:6379/0"
     healthcheck:
@@ -138,10 +138,10 @@ services:
   # ---------------------------------------------------------------------------
   # Celery beat (periodic task scheduler)
   #
-  # Reuses kukufiti-api — no separate build.
-  # Run exactly ONE instance — multiple beat processes produce duplicate tasks.
+  # Reuses kukufiti-api - no separate build.
+  # Run exactly ONE instance - multiple beat processes produce duplicate tasks.
   #
-  # Driver: psycopg2 (sync) — same reasoning as celery_worker above.
+  # Driver: psycopg2 (sync) - same reasoning as celery_worker above.
   #
   # --schedule /var/celerybeat/celerybeat-schedule
   #   Writes the persistent schedule database to a named volume, not to /app.
@@ -158,7 +158,7 @@ services:
     env_file:
       - .env
     environment:
-      # psycopg2 — synchronous driver, required for Celery beat
+      # psycopg2 - synchronous driver, required for Celery beat
       DATABASE_URL: "postgresql+psycopg2://${POSTGRES_USER:-kukufiti_user}:${POSTGRES_PASSWORD:-kukufiti_pass}@postgres:5432/${POSTGRES_DB:-kukufiti_db}"
       REDIS_URL:    "redis://redis:6379/0"
     volumes:
@@ -172,11 +172,11 @@ services:
       - kukufiti_network
 
   # ---------------------------------------------------------------------------
-  # Flower — Celery monitoring dashboard
+  # Flower - Celery monitoring dashboard
   #
-  # Reuses kukufiti-api — no separate build.
+  # Reuses kukufiti-api - no separate build.
   # Waits for the worker to pass its healthcheck before starting (not just
-  # "container started") — prevents Flower connecting to an uninitialised worker.
+  # "container started") - prevents Flower connecting to an uninitialised worker.
   # ---------------------------------------------------------------------------
   flower:
     image: kukufiti-api        # ← reuse, do not rebuild
@@ -198,7 +198,7 @@ services:
       - kukufiti_network
 
   # ---------------------------------------------------------------------------
-  # pgAdmin 4 — PostgreSQL web GUI
+  # pgAdmin 4 - PostgreSQL web GUI
   #
   # Development / staging aid only.
   # Remove this service entirely for a hardened production deployment,
@@ -235,7 +235,7 @@ volumes:
 
 # =============================================================================
 # Networks
-# All services share one bridge network — they resolve each other by service name.
+# All services share one bridge network - they resolve each other by service name.
 # =============================================================================
 networks:
   kukufiti_network:

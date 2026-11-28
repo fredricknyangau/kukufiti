@@ -1,4 +1,4 @@
-// analytics_providers.dart — Riverpod providers for dashboard metrics, charts, benchmarks
+// analytics_providers.dart - Riverpod providers for dashboard metrics, charts, benchmarks
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/network/api_client.dart';
@@ -7,14 +7,15 @@ import 'package:mobile/core/storage/hive_cache_service.dart';
 import 'package:mobile/shared/providers/data_providers.dart';
 import 'package:mobile/shared/utils/_provider_utils.dart';
 
-class DashboardMetricsNotifier extends Notifier<AsyncValue<Map<String, dynamic>>> {
+class DashboardMetricsNotifier
+    extends Notifier<AsyncValue<Map<String, dynamic>>> {
   static const _cacheKey = 'dashboard_metrics';
 
   @override
   AsyncValue<Map<String, dynamic>> build() {
     // 1. Try to load from cache IMMEDIATELY
     final cached = HiveCacheService.getCachedData(_cacheKey);
-    
+
     // 2. Refresh in background
     Future.microtask(() => refresh());
 
@@ -41,11 +42,15 @@ class DashboardMetricsNotifier extends Notifier<AsyncValue<Map<String, dynamic>>
   }
 }
 
-final dashboardMetricsProvider = NotifierProvider<DashboardMetricsNotifier, AsyncValue<Map<String, dynamic>>>(
-  DashboardMetricsNotifier.new,
-);
+final dashboardMetricsProvider =
+    NotifierProvider<
+      DashboardMetricsNotifier,
+      AsyncValue<Map<String, dynamic>>
+    >(DashboardMetricsNotifier.new);
 
-final financialChartProvider = FutureProvider.autoDispose<List<dynamic>>((ref) async {
+final financialChartProvider = FutureProvider.autoDispose<List<dynamic>>((
+  ref,
+) async {
   setupKeepAlive(ref);
   final planDetails = ref.watch(planDetailsProvider).value;
   final features = List<String>.from(planDetails?['features'] ?? []);
@@ -58,7 +63,9 @@ final financialChartProvider = FutureProvider.autoDispose<List<dynamic>>((ref) a
   return fetchListWithFallback(endpoint: ApiEndpoints.financialChart);
 });
 
-final benchmarkingProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+final benchmarkingProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
+  ref,
+) async {
   setupKeepAlive(ref);
   const cacheKey = 'benchmarking_metrics';
   try {

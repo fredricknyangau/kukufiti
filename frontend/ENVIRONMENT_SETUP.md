@@ -44,9 +44,9 @@ npm run preview
 
 ## Important Notes
 
-- **Never commit `.env` files** — Only `.env.example` is in version control
-- **VITE_API_URL must match backend URL** — Frontend needs to reach backend
-- **Vite prefixes are required** — Use `VITE_` prefix for environment variables
+- **Never commit `.env` files** - Only `.env.example` is in version control
+- **VITE_API_URL must match backend URL** - Frontend needs to reach backend
+- **Vite prefixes are required** - Use `VITE_` prefix for environment variables
 - Development and production may use different backend URLs
 
 ## Troubleshooting

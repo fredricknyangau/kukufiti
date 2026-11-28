@@ -68,15 +68,17 @@ class SettingsRepositoryImpl implements SettingsRepository {
 
       final themeMode = ThemeMode.values[themeIndex];
 
-      return Right(SettingsState(
-        themeMode: themeMode,
-        currency: currency,
-        language: language,
-        pushNotificationsEnabled: pushNotifications,
-        emailSummariesEnabled: emailSummaries,
-        biometricLockEnabled: biometricLock,
-        pinLockEnabled: pinLock,
-      ));
+      return Right(
+        SettingsState(
+          themeMode: themeMode,
+          currency: currency,
+          language: language,
+          pushNotificationsEnabled: pushNotifications,
+          emailSummariesEnabled: emailSummaries,
+          biometricLockEnabled: biometricLock,
+          pinLockEnabled: pinLock,
+        ),
+      );
     } catch (e) {
       return Left(CacheFailure(e.toString()));
     }
@@ -88,7 +90,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
           .put('${ApiEndpoints.settings}/$key', data: {'value': value})
           .timeout(const Duration(seconds: 10));
     } catch (_) {
-      // Ignore failures — local cache is source of truth for settings
+      // Ignore failures - local cache is source of truth for settings
     }
   }
 
@@ -176,5 +178,3 @@ class SettingsRepositoryImpl implements SettingsRepository {
     }
   }
 }
-
-

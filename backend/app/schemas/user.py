@@ -103,7 +103,7 @@ class OTPVerify(BaseModel):
 class OTPSendResponse(BaseModel):
     """Response returned by POST /auth/send-otp.
 
-    ``debug_code`` is only populated when ``DEBUG=True`` — never in production.
+    ``debug_code`` is only populated when ``DEBUG=True`` - never in production.
     """
 
     message: str

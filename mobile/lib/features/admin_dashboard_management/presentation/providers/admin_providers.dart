@@ -1,11 +1,13 @@
-// admin_providers.dart — admin stats, transactions, users for admin screens
+// admin_providers.dart - admin stats, transactions, users for admin screens
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/core/network/api_endpoints.dart';
 import 'package:mobile/core/storage/hive_cache_service.dart';
 import 'package:mobile/shared/utils/_provider_utils.dart';
 
-final adminStatsProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+final adminStatsProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
+  ref,
+) async {
   setupKeepAlive(ref);
   const cacheKey = 'admin_stats';
   try {
@@ -20,12 +22,16 @@ final adminStatsProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref
   }
 });
 
-final adminTransactionsProvider = FutureProvider.autoDispose<List<dynamic>>((ref) async {
+final adminTransactionsProvider = FutureProvider.autoDispose<List<dynamic>>((
+  ref,
+) async {
   setupKeepAlive(ref);
   return fetchListWithFallback(endpoint: ApiEndpoints.adminTransactions);
 });
 
-final adminUsersProvider = FutureProvider.autoDispose<List<dynamic>>((ref) async {
+final adminUsersProvider = FutureProvider.autoDispose<List<dynamic>>((
+  ref,
+) async {
   setupKeepAlive(ref);
   final res = await ApiClient.instance.get('/admin/users');
   return List<dynamic>.from(extractData(res.data) ?? []);

@@ -136,7 +136,7 @@ class _ConfigErrorAppState extends ConsumerState<ConfigErrorApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'KukuFiti — Configuration',
+      title: 'KukuFiti - Configuration',
       theme: AppTheme.lightTheme,
       home: Scaffold(
         appBar: AppBar(title: const Text('Backend Configuration')),

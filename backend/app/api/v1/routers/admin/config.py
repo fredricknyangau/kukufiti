@@ -1,4 +1,4 @@
-"""admin/config.py — System configuration and audit log endpoints."""
+"""admin/config.py - System configuration and audit log endpoints."""
 
 from typing import Generic, List, Optional, TypeVar
 
@@ -14,7 +14,7 @@ from app.models.audit import AuditLog
 from app.models.config import SystemConfig
 from app.models.user import User
 from app.schemas.audit import AuditLogResponse
-from app.schemas.config import (SystemConfigCreate, SystemConfigResponse)
+from app.schemas.config import SystemConfigCreate, SystemConfigResponse
 from app.services.audit_service import log_action
 
 router = APIRouter()

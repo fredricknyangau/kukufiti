@@ -2,7 +2,7 @@
 
 > **Flutter 3 · Riverpod · go_router · Dio · Hive**
 
-KukuFiti is a production-grade broiler farm management app for East African poultry farmers. It covers the full cycle from chick placement to harvest — daily operations, health monitoring, financial tracking, AI advisory, and community discussion.
+KukuFiti is a production-grade broiler farm management app for East African poultry farmers. It covers the full cycle from chick placement to harvest - daily operations, health monitoring, financial tracking, AI advisory, and community discussion.
 
 ---
 
@@ -147,7 +147,7 @@ feature_name/
 
 ## Architecture
 
-### State Management — Riverpod
+### State Management - Riverpod
 
 All state lives in **Riverpod providers**. The folder `lib/providers/` contains root-level providers (auth, flock selection, billing). Feature-specific state is in `feature/presentation/controllers/`.
 
@@ -156,14 +156,14 @@ Key pattern:
 // Provider definition
 final flockProvider = NotifierProvider<FlockNotifier, FlockState>(FlockNotifier.new);
 
-// Notifier — holds business logic and calls repositories
+// Notifier - holds business logic and calls repositories
 class FlockNotifier extends Notifier<FlockState> { ... }
 
 // Screen consumption
 final state = ref.watch(flockProvider);
 ```
 
-### Navigation — go_router
+### Navigation - go_router
 
 `lib/core/router/app_router.dart` configures the entire navigation graph.
 
@@ -177,7 +177,7 @@ The router listens to `authProvider` via `_RouterRefreshListenable` and automati
 
 **Shell route:** Protected routes are wrapped in `StatefulShellRoute.indexedStack` with 5 branches, maintaining scroll position and state for each tab independently.
 
-### Networking — Dio (`ApiClient`)
+### Networking - Dio (`ApiClient`)
 
 `lib/core/network/api_client.dart` is a lazy singleton (`ApiClient.instance`).
 
@@ -320,7 +320,7 @@ All AI endpoints hit `POST /api/v1/ai/<endpoint>` and require a valid JWT.
 
 ## Subscription Plans
 
-Plan enforcement happens **on the backend** — the mobile app checks the plan via `GET /billing/my-subscription` and shows/hides UI accordingly.
+Plan enforcement happens **on the backend** - the mobile app checks the plan via `GET /billing/my-subscription` and shows/hides UI accordingly.
 
 | Plan | Active Flocks | Bird Limit | History | AI Features |
 |------|-------------|------------|---------|-------------|

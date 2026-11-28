@@ -1,5 +1,5 @@
 """
-app.api.v1.routers.admin/__init__.py — Admin sub-router package.
+app.api.v1.routers.admin/__init__.py - Admin sub-router package.
 
 Mounts all admin sub-routers under a single admin router.
 """

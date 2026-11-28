@@ -106,10 +106,10 @@ If not set, the `/auth/google` endpoint will return:
 
 ## Files Modified
 
-1. ✅ `android/app/google-services.json` — Added OAuth client config
-2. ✅ `ios/Runner/Info.plist` — Added URL schemes
-3. ✅ `docs/GOOGLE_SIGNIN_SETUP.md` — Setup documentation
-4. ✅ `docs/GOOGLE_SIGNIN_FIX_SUMMARY.md` — This file
+1. ✅ `android/app/google-services.json` - Added OAuth client config
+2. ✅ `ios/Runner/Info.plist` - Added URL schemes
+3. ✅ `docs/GOOGLE_SIGNIN_SETUP.md` - Setup documentation
+4. ✅ `docs/GOOGLE_SIGNIN_FIX_SUMMARY.md` - This file
 
 ## Next Steps
 

@@ -1,5 +1,5 @@
 # =============================================================================
-# KukuFiti Backend — .dockerignore
+# KukuFiti Backend - .dockerignore
 #
 # Files and directories listed here are excluded from the Docker build context.
 # A tight .dockerignore:
@@ -17,7 +17,7 @@
 .gitattributes
 
 # -----------------------------------------------------------------------------
-# Environment files — NEVER bake secrets into an image
+# Environment files - NEVER bake secrets into an image
 # -----------------------------------------------------------------------------
 .env
 .env.*
@@ -94,6 +94,6 @@ docs
 .circleci
 
 # -----------------------------------------------------------------------------
-# Alembic — migration scripts are needed at runtime for `alembic upgrade head`
+# Alembic - migration scripts are needed at runtime for `alembic upgrade head`
 # Do NOT exclude the alembic/ directory or alembic.ini
 # -----------------------------------------------------------------------------

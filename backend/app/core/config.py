@@ -105,7 +105,7 @@ class Settings(BaseSettings):
     MPESA_PASSKEY: str = "place_holder"
     MPESA_SHORTCODE: str = "174379"
     MPESA_CALLBACK_URL: str = "https://your-domain.com/api/v1/billing/mpesa/callback"
-    # Defaults to sandbox — set to https://api.safaricom.co.ke in production .env
+    # Defaults to sandbox - set to https://api.safaricom.co.ke in production .env
     MPESA_BASE_URL: str = "https://sandbox.safaricom.co.ke"
 
     # AI Integration

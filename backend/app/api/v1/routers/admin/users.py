@@ -1,4 +1,4 @@
-"""admin/users.py — User management endpoints (list, update, delete)."""
+"""admin/users.py - User management endpoints (list, update, delete)."""
 
 from typing import Any, Generic, List, Optional, TypeVar
 

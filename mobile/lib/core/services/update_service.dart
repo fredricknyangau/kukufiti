@@ -30,7 +30,7 @@ class UpdateService {
   //    the update check will silently return null and users won't see updates.
   //    Verify at: https://github.com/$_owner/$_repo/releases
   static const String _owner = 'fredricknyangau';
-  static const String _repo  = 'kukufiti-mobile-app';
+  static const String _repo = 'kukufiti-mobile-app';
 
   static const String _apiUrl =
       'https://api.github.com/repos/$_owner/$_repo/releases/latest';
@@ -54,7 +54,7 @@ class UpdateService {
 
       final data = json.decode(response.body) as Map<String, dynamic>;
 
-      // Tag name from GitHub — strip leading "v" if present
+      // Tag name from GitHub - strip leading "v" if present
       // e.g. "v1.0.1" → "1.0.1"
       final rawTag = data['tag_name'] as String? ?? '';
       final latestVersion = rawTag.startsWith('v')
@@ -92,7 +92,7 @@ class UpdateService {
         releaseNotes: releaseNotes,
       );
     } catch (_) {
-      // Silently fail — update check should never crash the app
+      // Silently fail - update check should never crash the app
       return null;
     }
   }
@@ -157,17 +157,27 @@ class UpdateService {
     required String latest,
   }) {
     try {
-      // 1. Normalize strings: strip leading 'v' and split by '+' or '-' 
+      // 1. Normalize strings: strip leading 'v' and split by '+' or '-'
       //    to isolate the semantic part (e.g. "1.2.11-main.38" -> "1.2.11")
-      String cleanCurrent = current.startsWith('v') ? current.substring(1) : current;
-      String cleanLatest = latest.startsWith('v') ? latest.substring(1) : latest;
+      String cleanCurrent = current.startsWith('v')
+          ? current.substring(1)
+          : current;
+      String cleanLatest = latest.startsWith('v')
+          ? latest.substring(1)
+          : latest;
 
       // Extract base version (before + or -)
       final currentBase = cleanCurrent.split(RegExp(r'[+-]'))[0];
       final latestBase = cleanLatest.split(RegExp(r'[+-]'))[0];
 
-      final currentParts = currentBase.split('.').map((e) => int.tryParse(e) ?? 0).toList();
-      final latestParts = latestBase.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+      final currentParts = currentBase
+          .split('.')
+          .map((e) => int.tryParse(e) ?? 0)
+          .toList();
+      final latestParts = latestBase
+          .split('.')
+          .map((e) => int.tryParse(e) ?? 0)
+          .toList();
 
       while (currentParts.length < 3) {
         currentParts.add(0);

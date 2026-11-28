@@ -11,7 +11,8 @@ void main() {
   setUpAll(() async {
     // Mock the MethodChannel for flutter_secure_storage
     TestWidgetsFlutterBinding.ensureInitialized();
-    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
     messenger.setMockMethodCallHandler(
       const MethodChannel('plugins.it_solutions.com.br/flutter_secure_storage'),
@@ -37,13 +38,11 @@ void main() {
     await Hive.openBox('offline_sync_queue');
   });
 
-  testWidgets('App builds and renders without crashing', (WidgetTester tester) async {
+  testWidgets('App builds and renders without crashing', (
+    WidgetTester tester,
+  ) async {
     // We build RootApp which handles both ConfigErrorApp and MyApp logic
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: RootApp(),
-      ),
-    );
+    await tester.pumpWidget(const ProviderScope(child: RootApp()));
 
     // Initial pump to trigger the first frame and build the providers
     await tester.pump();
@@ -60,7 +59,7 @@ void main() {
     }
 
     // Advance past the 2-second splash delay in _initializeApp.
-    // Cannot use pumpAndSettle() — CircularProgressIndicator runs an infinite animation.
+    // Cannot use pumpAndSettle() - CircularProgressIndicator runs an infinite animation.
     await tester.pump(const Duration(seconds: 2));
 
     // _navigate() may retry every 500ms while authState.isLoading == true.
