@@ -32,7 +32,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # Pin the Poetry version for fully reproducible CI and production installs.
-RUN pip install --no-cache-dir poetry==1.8.2
+RUN pip install --no-cache-dir poetry==2.3.2
 
 # Copy dependency manifests before application source.
 # When pyproject.toml and poetry.lock are unchanged, Docker reuses the cached
