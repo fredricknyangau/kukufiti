@@ -38,7 +38,7 @@ steps:
     environment:
       DATABASE_URL: postgresql+asyncpg://broiler_user:broiler_pass@postgres:5432/broiler_farm_db
       REDIS_URL: redis://redis:6379/0
-      SECRET_KEY: test-secret-key-for-ci
+      SECRET_KEY: test-secret-key-for-ci-pipeline-min-32-chars
       DEBUG: "false"
     commands:
       - cd backend

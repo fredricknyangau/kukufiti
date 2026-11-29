@@ -29,7 +29,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
 
   int _timerSeconds = 30;
   Timer? _timer;
-  final bool _isLoading = false;
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -82,6 +82,8 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   }
 
   Future<void> _verifyOtp() async {
+    if (_isLoading) return;
+
     final code = _controllers.map((c) => c.text.trim()).join();
     if (code.length < 4) {
       ToastService.showError(context, 'Please enter all 4 digits');
@@ -89,32 +91,37 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
     }
 
     FocusScope.of(context).unfocus();
+    setState(() => _isLoading = true);
 
-    String phone = widget.phoneNumber.trim().replaceAll(' ', '');
-    phone = phone.replaceAll('+', '');
-    if (phone.startsWith('0')) phone = phone.substring(1);
-    if (!phone.startsWith('254')) {
-      phone = '254$phone';
-    }
-    final sanitizedPhone = '+$phone';
-    
-    final isNewUser = await ref.read(authProvider.notifier).verifyOtp(sanitizedPhone, code);
-    
-    final authState = ref.read(authProvider);
-    if (authState.error != null) {
-      if (mounted) ToastService.showError(context, authState.error!);
-      return;
-    }
-
-    if (isNewUser != null) {
-      if (!mounted) return;
-      ToastService.showSuccess(context, "Verification Successful!");
-      
-      if (isNewUser) {
-        context.go('/profile-setup');
-      } else {
-        context.go('/dashboard');
+    try {
+      String phone = widget.phoneNumber.trim().replaceAll(' ', '');
+      phone = phone.replaceAll('+', '');
+      if (phone.startsWith('0')) phone = phone.substring(1);
+      if (!phone.startsWith('254')) {
+        phone = '254$phone';
       }
+      final sanitizedPhone = '+$phone';
+      
+      final isNewUser = await ref.read(authProvider.notifier).verifyOtp(sanitizedPhone, code);
+      
+      final authState = ref.read(authProvider);
+      if (authState.error != null) {
+        if (mounted) ToastService.showError(context, authState.error!);
+        return;
+      }
+
+      if (isNewUser != null) {
+        if (!mounted) return;
+        ToastService.showSuccess(context, "Verification Successful!");
+        
+        if (isNewUser) {
+          context.go('/profile-setup');
+        } else {
+          context.go('/dashboard');
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 

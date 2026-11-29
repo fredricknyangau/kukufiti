@@ -237,13 +237,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           ),
                           const SizedBox(height: 32),
 
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 4,
+                            runSpacing: 4,
                             children: [
                               Icon(LucideIcons.lock, size: 14, color: theme.colorScheme.primary.withValues(alpha: 0.6)),
-                              const SizedBox(width: 8),
                               Text(
-                                'Secure & Private. By signing up, you agree to our ',
+                                'Secure & Private. By signing up, you agree to our',
+                                textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
