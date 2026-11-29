@@ -2,7 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mobile/core/security/biometric_service.dart';
 import 'package:mobile/features/settings_management/presentation/controllers/settings_controller.dart';
 import 'package:mobile/features/billing_management/presentation/providers/billing_providers.dart';

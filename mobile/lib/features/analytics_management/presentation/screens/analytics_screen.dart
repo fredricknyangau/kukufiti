@@ -2,7 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:mobile/shared/widgets/app_drawer.dart';
 import 'package:mobile/shared/widgets/custom_card.dart';
@@ -130,7 +130,7 @@ class AnalyticsScreen extends ConsumerWidget {
                       context, 
                       'Total Birds', 
                       '${metrics['current_birds'] ?? 0}',
-                      icon: LucideIcons.twitter, // standard bird icon equivalent
+                      icon: LucideIcons.bird,
                       color: customColors.warning!,
                     ),
                   ],
