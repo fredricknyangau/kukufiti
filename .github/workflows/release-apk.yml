@@ -1,0 +1,217 @@
+name: Release Android APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release-apk:
+    name: Build, sign, and publish pilot APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Verify tag matches pubspec.yaml version
+        id: version
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          if [[ ! "${TAG}" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "::error::Tag '${TAG}' must follow vMAJOR.MINOR.PATCH (e.g. v0.1.0)."
+            exit 1
+          fi
+          TAG_VERSION="${BASH_REMATCH[1]}"
+
+          RAW_PUBSPEC_VERSION="$(grep -E '^version:[[:space:]]*' mobile/pubspec.yaml | head -n1 | sed -E 's/^version:[[:space:]]*//; s/[[:space:]]*$//')"
+          PUBSPEC_VERSION="${RAW_PUBSPEC_VERSION%%+*}"
+
+          if [[ -z "${PUBSPEC_VERSION}" ]]; then
+            echo "::error::Could not parse version from mobile/pubspec.yaml."
+            exit 1
+          fi
+
+          if [[ "${TAG_VERSION}" != "${PUBSPEC_VERSION}" ]]; then
+            echo "::error::Tag version (${TAG}) does not match mobile/pubspec.yaml version (${PUBSPEC_VERSION}, full: ${RAW_PUBSPEC_VERSION})."
+            exit 1
+          fi
+
+          echo "Verified tag ${TAG} matches pubspec.yaml (${RAW_PUBSPEC_VERSION})."
+          echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "version=${TAG_VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "full_version=${RAW_PUBSPEC_VERSION}" >> "${GITHUB_OUTPUT}"
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter (pinned to verified repo toolchain)
+        # Current Flutter stable is 3.50.4, which requires Gradle >= 9.3.1 and AGP 9.x.
+        # Pin to 3.47.6 (verified in AGENTS.md) to match this repo's Gradle 8.14 / AGP 8.11.1 / pubspec.lock.
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: '3.47.6'
+          channel: stable
+          cache: true
+
+      - name: Fetch Flutter dependencies
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Analyze Flutter code
+        working-directory: mobile
+        run: flutter analyze
+
+      - name: Run Flutter tests
+        working-directory: mobile
+        run: flutter test
+
+      - name: Decode release keystore into runner temp directory
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for var in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!var:-}" ]]; then
+              echo "::error::Required secret ${var} is missing or empty. See docs/RELEASING.md."
+              exit 1
+            fi
+          done
+
+          umask 077
+          printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > "${RUNNER_TEMP}/kukufiti-release.jks"
+          if [[ ! -s "${RUNNER_TEMP}/kukufiti-release.jks" ]]; then
+            echo "::error::Decoded keystore file is empty."
+            exit 1
+          fi
+
+      - name: Build signed release APK
+        working-directory: mobile
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/kukufiti-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          flutter build apk --release \
+            --dart-define=API_BASE_URL=https://kukufiti-backend.onrender.com/api/v1
+
+      - name: Verify APK signature with apksigner and print certificate SHA-256
+        id: verify
+        run: |
+          set -euo pipefail
+          APK_PATH="mobile/build/app/outputs/flutter-apk/app-release.apk"
+          if [[ ! -f "${APK_PATH}" ]]; then
+            echo "::error::Expected release APK not found at ${APK_PATH}."
+            exit 1
+          fi
+
+          ANDROID_SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          APKSIGNER="$(find "${ANDROID_SDK_DIR}/build-tools" -maxdepth 2 -name apksigner -type f | sort -V | tail -n 1)"
+          if [[ -z "${APKSIGNER}" || ! -x "${APKSIGNER}" ]]; then
+            echo "::error::apksigner not found under ${ANDROID_SDK_DIR}/build-tools."
+            exit 1
+          fi
+
+          CERT_OUTPUT="$("${APKSIGNER}" verify --verbose --print-certs "${APK_PATH}")"
+          echo "${CERT_OUTPUT}"
+
+          if echo "${CERT_OUTPUT}" | grep -qi "CN=Android Debug"; then
+            echo "::error::Refusing to publish an APK signed with the Android Debug certificate."
+            exit 1
+          fi
+
+          CERT_SHA256="$(echo "${CERT_OUTPUT}" | grep -E 'Signer #1 certificate SHA-256 digest:' | awk '{print $NF}')"
+          echo "Signing certificate SHA-256: ${CERT_SHA256}"
+          echo "cert_sha256=${CERT_SHA256}" >> "${GITHUB_OUTPUT}"
+
+      - name: Prepare fixed-name release assets and SHA-256 checksum
+        id: assets
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/release"
+          cp mobile/build/app/outputs/flutter-apk/app-release.apk "${RUNNER_TEMP}/release/kukufiti.apk"
+          (
+            cd "${RUNNER_TEMP}/release"
+            sha256sum kukufiti.apk > kukufiti.apk.sha256
+            cat kukufiti.apk.sha256
+          )
+          APK_SHA256="$(awk '{print $1}' "${RUNNER_TEMP}/release/kukufiti.apk.sha256")"
+          echo "apk_sha256=${APK_SHA256}" >> "${GITHUB_OUTPUT}"
+
+      - name: Generate release notes and create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          APK_SHA256: ${{ steps.assets.outputs.apk_sha256 }}
+          CERT_SHA256: ${{ steps.verify.outputs.cert_sha256 }}
+        run: |
+          set -euo pipefail
+          PREV_TAG="$(git describe --tags --abbrev=0 --match 'v*' "${TAG}^" 2>/dev/null || true)"
+          if [[ -n "${PREV_TAG}" ]]; then
+            CHANGELOG="$(git log --no-merges --pretty=format:'- %s (%h)' "${PREV_TAG}..${TAG}")"
+            CHANGELOG_HEADER="### Changes since ${PREV_TAG}"
+          else
+            CHANGELOG="$(git log --no-merges -n 20 --pretty=format:'- %s (%h)' "${TAG}")"
+            CHANGELOG_HEADER="### Initial Pilot Build"
+          fi
+          if [[ -z "${CHANGELOG}" ]]; then
+            CHANGELOG="- Maintenance release."
+          fi
+
+          NOTES_FILE="${RUNNER_TEMP}/release/release-notes.md"
+          cat > "${NOTES_FILE}" <<EOF
+          > **Pilot build:** KukuFiti is currently distributed as an Android pilot APK directly from GitHub Releases and is **not** available on the Google Play Store.
+
+          ### Requirements
+          - **Minimum Android version:** Android 7.0 (API 24) or higher
+          - **Package ID:** \`com.fredrick.kukufiti\`
+
+          ### Installation Steps
+          1. Download [\`kukufiti.apk\`](https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/kukufiti.apk) on your Android device.
+          2. **Chrome warning:** Chrome may warn that APK files can be harmful. Tap **Download anyway**.
+          3. **Allow installs from source:** When opening the APK, Android will ask you to allow installing unknown apps from your browser or Files app. Enable **Allow from this source**.
+          4. **Play Protect warning:** Google Play Protect may warn because this pilot build is installed outside the Play Store. Tap **More details** -> **Install anyway** if you verified the checksum below.
+
+          ### Checksum Verification
+          - **APK SHA-256:** \`${APK_SHA256}\`
+          - **Signing cert SHA-256:** \`${CERT_SHA256}\`
+
+          Verify locally after downloading both \`kukufiti.apk\` and \`kukufiti.apk.sha256\`:
+          \`\`\`bash
+          sha256sum -c kukufiti.apk.sha256
+          \`\`\`
+
+          ${CHANGELOG_HEADER}
+          ${CHANGELOG}
+
+          ### Reporting Problems
+          Please report bugs or feedback via [GitHub Issues](https://github.com/${GITHUB_REPOSITORY}/issues) or email \`support@kukufiti.com\`.
+          EOF
+
+          gh release create "${TAG}" \
+            "${RUNNER_TEMP}/release/kukufiti.apk" \
+            "${RUNNER_TEMP}/release/kukufiti.apk.sha256" \
+            --title "KukuFiti ${TAG} (pilot build)" \
+            --notes-file "${NOTES_FILE}"
+
+      - name: Delete keystore from runner
+        if: always()
+        run: |
+          rm -f "${RUNNER_TEMP}/kukufiti-release.jks"

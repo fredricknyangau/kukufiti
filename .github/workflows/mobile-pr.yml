@@ -1,0 +1,94 @@
+name: Mobile PR Checks
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/mobile-pr.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mobile-pr:
+    name: Analyze, test, and unsigned APK build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter (pinned to verified repo toolchain)
+        # Current Flutter stable is 3.50.4, which requires Gradle >= 9.3.1 and AGP 9.x.
+        # Pin to 3.47.6 (verified in AGENTS.md) to match this repo's Gradle 8.14 / AGP 8.11.1 / pubspec.lock.
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: '3.47.6'
+          channel: stable
+          cache: true
+
+      - name: Fetch Flutter dependencies
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Analyze Flutter code
+        working-directory: mobile
+        run: flutter analyze
+
+      - name: Run Flutter tests
+        working-directory: mobile
+        run: flutter test
+
+      - name: Verify release build fails loudly without keystore
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          set +e
+          OUTPUT="$(flutter build apk --release --dart-define=API_BASE_URL=https://kukufiti-backend.onrender.com/api/v1 2>&1)"
+          STATUS=$?
+          set -e
+          echo "${OUTPUT}" | tail -n 30
+          if [[ "${STATUS}" -eq 0 ]]; then
+            echo "::error::Release build unexpectedly succeeded without a keystore!"
+            exit 1
+          fi
+          if ! echo "${OUTPUT}" | grep -q "Release build signing is not configured"; then
+            echo "::error::Release build failed for an unexpected reason (signing guard message not found)."
+            exit 1
+          fi
+          echo "Confirmed: release build fails loudly when keystore is missing."
+
+      - name: Build unsigned release APK (no secrets)
+        working-directory: mobile
+        env:
+          ORG_GRADLE_PROJECT_unsignedRelease: 'true'
+        run: |
+          set -euo pipefail
+          flutter build apk --release \
+            --dart-define=API_BASE_URL=https://kukufiti-backend.onrender.com/api/v1
+          APK_PATH="build/app/outputs/flutter-apk/app-release.apk"
+          test -s "${APK_PATH}"
+          ls -lh "${APK_PATH}"
+          sha256sum "${APK_PATH}"
+
+          ANDROID_SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          APKSIGNER="$(find "${ANDROID_SDK_DIR}/build-tools" -maxdepth 2 -name apksigner -type f | sort -V | tail -n 1)"
+          if [[ -n "${APKSIGNER}" && -x "${APKSIGNER}" ]]; then
+            if "${APKSIGNER}" verify "${APK_PATH}" >/dev/null 2>&1; then
+              echo "::error::Unsigned PR APK should not be signed!"
+              exit 1
+            fi
+            echo "Confirmed: PR APK is genuinely unsigned (not signed with debug key)."
+          fi

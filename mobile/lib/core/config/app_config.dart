@@ -18,25 +18,44 @@ class AppConfig {
     _packageInfo = await PackageInfo.fromPlatform();
   }
 
-  /// The base API URL used across the app.
-  static String get apiUrl {
-    const envApiUrl = String.fromEnvironment('API_URL', defaultValue: '');
+  /// Default production backend API URL.
+  static const String defaultProductionApiUrl =
+      'https://kukufiti-backend.onrender.com/api/v1';
 
-    if (envApiUrl.isNotEmpty) return envApiUrl;
+  /// The base API URL used across the app.
+  ///
+  /// Precedence:
+  /// 1. `--dart-define=API_BASE_URL=...` (canonical)
+  /// 2. `--dart-define=API_URL=...` (legacy local dev compatibility)
+  /// 3. Saved Hive override in non-release builds
+  /// 4. [defaultProductionApiUrl]
+  static String get apiUrl {
+    const envApiBaseUrl = String.fromEnvironment(
+      'API_BASE_URL',
+      defaultValue: '',
+    );
+    if (envApiBaseUrl.isNotEmpty) return envApiBaseUrl;
+
+    const legacyEnvApiUrl = String.fromEnvironment(
+      'API_URL',
+      defaultValue: '',
+    );
+    if (legacyEnvApiUrl.isNotEmpty) return legacyEnvApiUrl;
 
     // Check Hive box for a saved URL (allows configuration in-app for dev)
-    try {
-      final box = Hive.box('offline_cache');
-      final savedUrl = box.get('API_URL');
-      if (savedUrl != null && savedUrl.toString().isNotEmpty) {
-        return savedUrl.toString();
+    if (!kReleaseMode) {
+      try {
+        final box = Hive.box('offline_cache');
+        final savedUrl = box.get('API_URL');
+        if (savedUrl != null && savedUrl.toString().isNotEmpty) {
+          return savedUrl.toString();
+        }
+      } catch (e) {
+        debugPrint('AppConfig: Failed to read from Hive: $e');
       }
-    } catch (e) {
-      debugPrint('AppConfig: Failed to read from Hive: $e');
     }
 
-    // Default to the correct development URL if no environment is provided
-    return 'http://10.0.2.2:8080/api/v1';
+    return defaultProductionApiUrl;
   }
 
   static String get googleClientId {

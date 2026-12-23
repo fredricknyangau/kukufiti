@@ -4,6 +4,32 @@ Welcome to the **KukuFiti** repository! KukuFiti is an end-to-end management pla
 
 ---
 
+## 📱 Download (Android Pilot Build)
+
+> **Pilot build:** KukuFiti is currently in pilot testing for broiler farmers and is distributed directly as a signed Android APK from GitHub Releases. It is **not** available on the Google Play Store yet.
+
+- **Latest Android APK (stable URL):** https://github.com/fredricknyangau/kukufiti/releases/latest/download/kukufiti.apk
+- **SHA-256 Checksum:** https://github.com/fredricknyangau/kukufiti/releases/latest/download/kukufiti.apk.sha256
+- **Minimum Android version:** Android 7.0 (API 24) or higher
+
+### Install steps
+1. Download [`kukufiti.apk`](https://github.com/fredricknyangau/kukufiti/releases/latest/download/kukufiti.apk) on your Android phone.
+2. **Chrome download warning:** Chrome may warn that APK files can be harmful. Tap **Download anyway**.
+3. **Allow installs from this source:** When you tap the downloaded file, Android will ask permission to install apps from your browser or Files app. Tap **Settings** and enable **Allow from this source**.
+4. **Google Play Protect warning:** Because this pilot build is distributed outside the Google Play Store, Play Protect may show a warning. Review the source and tap **More details** → **Install anyway**.
+
+### Verify the checksum
+Download both `kukufiti.apk` and `kukufiti.apk.sha256` into the same folder, then run:
+```bash
+sha256sum -c kukufiti.apk.sha256
+```
+Expected output: `kukufiti.apk: OK`.
+
+### Reporting problems
+Found a bug or install issue? Open a report on [GitHub Issues](https://github.com/fredricknyangau/kukufiti/issues) or email `support@kukufiti.com` with your Android version and a short description of what happened.
+
+---
+
 ## 🏗️ Repository Layout
 
 This monorepo brings together all components of the KukuFiti ecosystem:
