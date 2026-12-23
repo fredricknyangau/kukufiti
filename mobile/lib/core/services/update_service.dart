@@ -30,7 +30,7 @@ class UpdateService {
   //    the update check will silently return null and users won't see updates.
   //    Verify at: https://github.com/$_owner/$_repo/releases
   static const String _owner = 'fredricknyangau';
-  static const String _repo = 'kukufiti-mobile-app';
+  static const String _repo = 'kukufiti';
 
   static const String _apiUrl =
       'https://api.github.com/repos/$_owner/$_repo/releases/latest';
